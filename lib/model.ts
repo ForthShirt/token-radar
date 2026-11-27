@@ -53,24 +53,24 @@ export interface ModelConstants {
 }
 
 export const MODEL: ModelConstants = {
-  base_multiple: 0.25,
-  growth_weight: 0.5,
-  growth_floor: -60,
-  growth_cap: 120,
-  maturity_floor: 0.6,
-  maturity_range: 0.4,
-  maturity_days: 1095,
-  unknown_age_days: 365,
+  base_multiple: 0.35,
+  growth_weight: 0.65,
+  growth_floor: -50,
+  growth_cap: 150,
+  maturity_floor: 0.5,
+  maturity_range: 0.5,
+  maturity_days: 730,
+  unknown_age_days: 180,
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-1';
+export const MODEL_VERSION = 'radar-2';
 
 /** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
 export const EARLY_ROWS = 160;
 
 /** How many live-token protocols the Live token view carries, by market cap. */
-export const LIVE_ROWS = 24;
+export const LIVE_ROWS = 30;
 
 /** A farm step: the action, what it costs, and how long it takes. */
 export interface FarmStep {
