@@ -475,3 +475,73 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
 export function dataScript(radar: RadarData): string {
   return `window.RADAR=${JSON.stringify(radar)};\n`;
 }
+
+
+// === ENHANCED MODEL FEATURES ===
+// Volatility-adjusted value model
+export const VOLATILITY_MODEL = {
+  enabled: true,
+  volatilityWeight: 0.3,
+  liquidityWeight: 0.2,
+  ageWeight: 0.5,
+};
+
+// Chain diversity score
+export const CHAIN_DIVERSITY = {
+  weight: 0.15,
+  maxChains: 5,
+};
+
+// TVL stability (7d change as proxy)
+export const TVL_STABILITY = {
+  weight: 0.2,
+  stableThreshold: 10, // % change considered stable
+  volatileThreshold: 50, // % change considered volatile
+};
+
+// Enhanced implied value calculation
+export function computeEnhancedImpliedValue(protocol: SnapshotProtocol, asOf: string): {
+  impliedValue: number;
+  components: {
+    base: number;
+    growth: number;
+    maturity: number;
+    volatility: number;
+    chainDiversity: number;
+    stability: number;
+  };
+} {
+  const base = protocol.tvl_usd * MODEL.base_multiple;
+  
+  const growth = finite(protocol.change_7d, 0);
+  const growthClamped = Math.max(MODEL.growth_floor, Math.min(MODEL.growth_cap, growth));
+  const growthMult = 1 + (growthClamped / 100) * MODEL.growth_weight;
+  
+  const age = ageDays(asOf, protocol.listed_at) ?? MODEL.unknown_age_days;
+  const maturity = MODEL.maturity_floor + Math.min(age, MODEL.maturity_days) / MODEL.maturity_days * MODEL.maturity_range;
+  
+  // Volatility component: high volatility = higher risk = lower implied value
+  const volatility = 1 - Math.min(Math.abs(growth) / 100, 1) * VOLATILITY_MODEL.volatilityWeight;
+  
+  // Chain diversity: more chains = higher value
+  const chainDiv = Math.min(protocol.chains.length, CHAIN_DIVERSITY.maxChains) / CHAIN_DIVERSITY.maxChains;
+  
+  // Stability: stable TVL = higher value
+  const stability = Math.abs(growth) <= TVL_STABILITY.stableThreshold ? 1.1 : 
+                    Math.abs(growth) >= TVL_STABILITY.volatileThreshold ? 0.9 : 1.0;
+  
+  const implied = Math.max(1, Math.round(base * growthMult * maturity * volatility * (1 + chainDiv * CHAIN_DIVERSITY.weight) * stability));
+  
+  return {
+    impliedValue: implied,
+    components: {
+      base,
+      growth: growthMult,
+      maturity,
+      volatility,
+      chainDiversity: chainDiv,
+      stability,
+    },
+  };
+}
+

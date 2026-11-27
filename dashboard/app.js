@@ -359,3 +359,27 @@
     if (e.key === 'Escape' && dialog.open) dialog.close();
   });
 })();
+
+
+// === ENHANCED DASHBOARD FEATURES ===
+function renderVolatilityBadge(change7d) {
+  if (change7d === null) return '<span class="badge badge-neutral">N/A</span>';
+  const abs = Math.abs(change7d);
+  if (abs >= 50) return '<span class="badge badge-volatile">HIGH VOLATILITY</span>';
+  if (abs >= 10) return '<span class="badge badge-moderate">MODERATE</span>';
+  return '<span class="badge badge-stable">STABLE</span>';
+}
+
+function renderChainBadges(chains) {
+  if (!chains || chains.length === 0) return '<span class="badge badge-neutral">Multi-chain</span>';
+  return chains.map(c => `<span class="badge badge-chain">${c}</span>`).join('');
+}
+
+function renderAgeBadge(listedAt, asOf) {
+  if (!listedAt) return '<span class="badge-badge-neutral">Unknown age</span>';
+  const days = Math.floor((new Date(asOf) - new Date(listedAt)) / (1000 * 60 * 60 * 24));
+  if (days < 30) return '<span class="badge badge-new">New protocol</span>';
+  if (days < 90) return '<span class="badge badge-emerging">Emerging</span>';
+  return '<span class="badge badge-established">Established</span>';
+}
+
